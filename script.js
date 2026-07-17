@@ -1,0 +1,183 @@
+// TaskMaster Pro - Versió amb bugs
+
+// Array de tasques
+let tasks = [
+    { 
+        id: 1, 
+        text: 'Comprar pa', 
+        completed: false,
+        createdAt: new Date().toISOString(),
+        dueDate: null
+    },
+    { 
+        id: 2, 
+        text: 'Estudiar Vibe Coding', 
+        completed: false,
+        createdAt: new Date().toISOString(),
+        dueDate: null
+    },
+    { 
+        id: 3, 
+        text: 'Fer el projecte final', 
+        completed: false,
+        createdAt: new Date().toISOString(),
+        dueDate: null
+    }
+];
+
+let searchTerm = '';
+
+// BUG #1: Funció de comptador mal implementada
+function updatePendingCount() {
+    const pendingCount = 0; // BUG: Sempre 0
+    document.getElementById('pendingCount').textContent = pendingCount;
+}
+
+function getFilteredTasks() {
+    let filteredTasks = [...tasks];
+    
+    if (searchTerm) {
+        filteredTasks = filteredTasks.filter(task => 
+            task.text.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+    }
+    
+    return filteredTasks;
+}
+
+function renderTasks() {
+    const taskList = document.getElementById('taskList');
+    taskList.innerHTML = '';
+    
+    const filteredTasks = getFilteredTasks();
+    
+    if (filteredTasks.length === 0) {
+        if (tasks.length === 0) {
+            taskList.innerHTML = '<li class="empty-message">No hi ha tasques. Afegeix-ne una!</li>';
+        } else {
+            taskList.innerHTML = '<li class="empty-message">No s\'han trobat tasques</li>';
+        }
+        updatePendingCount();
+        return;
+    }
+    
+    filteredTasks.forEach(task => {
+        const li = document.createElement('li');
+        li.className = 'task-item';
+        
+        // Comprovar si està vençuda
+        const isOverdue = task.dueDate && !task.completed && new Date(task.dueDate) < new Date();
+        if (isOverdue) li.classList.add('overdue');
+        
+        // Checkbox
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = task.completed;
+        // BUG #2: No guarda a localStorage
+        checkbox.addEventListener('change', () => {
+            task.completed = checkbox.checked;
+            renderTasks();
+        });
+        
+        // Contenidor text i data
+        const textContainer = document.createElement('div');
+        textContainer.style.flex = '1';
+        
+        const span = document.createElement('span');
+        span.className = 'task-text';
+        if (task.completed) span.classList.add('completed');
+        span.textContent = task.text;
+        
+        textContainer.appendChild(span);
+        
+        if (task.dueDate) {
+            const dateSpan = document.createElement('div');
+            dateSpan.className = 'task-due-date';
+            if (isOverdue) dateSpan.classList.add('overdue');
+            const formattedDate = new Date(task.dueDate).toLocaleDateString('ca-ES');
+            dateSpan.textContent = `📅 ${formattedDate}`;
+            if (isOverdue) dateSpan.textContent += ' Vençuda';
+            textContainer.appendChild(dateSpan);
+        }
+        
+        // Botons d'acció
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'task-actions';
+        
+        const editBtn = document.createElement('button');
+        editBtn.textContent = '✏️';
+        editBtn.className = 'edit-btn';
+        editBtn.addEventListener('click', () => {
+            // FUNCIONALITAT D'EDITAR - L'ALUMNE HA D'IMPLEMENTAR
+            alert('Funcionalitat d\'editar per implementar');
+        });
+        
+        const deleteBtn = document.createElement('button');
+        deleteBtn.textContent = '🗑️';
+        deleteBtn.className = 'delete-btn';
+        deleteBtn.addEventListener('click', () => {
+            tasks = tasks.filter(t => t.id !== task.id);
+            saveTasks();
+            renderTasks();
+        });
+        
+        actionsDiv.appendChild(editBtn);
+        actionsDiv.appendChild(deleteBtn);
+        
+        li.appendChild(checkbox);
+        li.appendChild(textContainer);
+        li.appendChild(actionsDiv);
+        taskList.appendChild(li);
+    });
+    
+    updatePendingCount();
+}
+
+function addTask() {
+    const input = document.getElementById('taskInput');
+    const dueDateInput = document.getElementById('dueDateInput');
+    const text = input.value.trim();
+    const dueDate = dueDateInput.value || null;
+    
+    if (text === '') return;
+    
+    const newId = tasks.length > 0 ? Math.max(...tasks.map(t => t.id)) + 1 : 1;
+    
+    const newTask = {
+        id: newId,
+        text: text,
+        completed: false,
+        createdAt: new Date().toISOString(),
+        dueDate: dueDate
+    };
+    
+    tasks.push(newTask);
+    input.value = '';
+    dueDateInput.value = '';
+    saveTasks();
+    renderTasks();
+}
+
+// BUG #2: No guarda ni carrega de localStorage correctament
+function loadTasks() {
+    // AQUESTA FUNCIÓ ESTÀ INCOMPLETA
+    renderTasks();
+}
+
+function saveTasks() {
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+}
+
+// Event listeners
+document.getElementById('addBtn').addEventListener('click', addTask);
+document.getElementById('taskInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') addTask();
+});
+
+document.getElementById('searchInput').addEventListener('input', (e) => {
+    searchTerm = e.target.value.toLowerCase().trim();
+    renderTasks();
+});
+
+// Inicialitzar
+loadTasks();

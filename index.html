@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskMaster Pro</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>TaskMaster Pro</h1>
+        
+        <!-- Comptador (BROKEN - BUG #1) -->
+        <div class="counter">
+            Tasques pendents: <span id="pendingCount">0</span>
+        </div>
+
+        <!-- Formulari per afegir tasca (AMB CAMP DE DATA) -->
+        <div class="add-form">
+            <input type="text" id="taskInput" placeholder="Escriu una nova tasca..." required>
+            <input type="date" id="dueDateInput" class="date-input">
+            <button id="addBtn">+ Afegir</button>
+        </div>
+
+        <!-- Barra de cerca (BUIT - l'han d'afegir ells) -->
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="🔍 Cercar tasques..." class="search-input">
+        </div>
+
+        <!-- Llista de tasques -->
+        <ul id="taskList" class="task-list">
+            <!-- Les tasques es carregaran aquí amb JavaScript -->
+        </ul>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
