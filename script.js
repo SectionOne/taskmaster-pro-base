@@ -1,4 +1,4 @@
-// TaskMaster Pro - Versió amb bugs
+// TaskMaster Pro - Versió corregida i ampliada
 
 // Array de tasques
 let tasks = [
@@ -27,9 +27,8 @@ let tasks = [
 
 let searchTerm = '';
 
-// BUG #1: Funció de comptador mal implementada
 function updatePendingCount() {
-    const pendingCount = 0; // BUG: Sempre 0
+    const pendingCount = tasks.filter(task => !task.completed).length;
     document.getElementById('pendingCount').textContent = pendingCount;
 }
 
@@ -73,9 +72,9 @@ function renderTasks() {
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
         checkbox.checked = task.completed;
-        // BUG #2: No guarda a localStorage
         checkbox.addEventListener('change', () => {
             task.completed = checkbox.checked;
+            saveTasks();
             renderTasks();
         });
         
@@ -108,8 +107,7 @@ function renderTasks() {
         editBtn.textContent = '✏️';
         editBtn.className = 'edit-btn';
         editBtn.addEventListener('click', () => {
-            // FUNCIONALITAT D'EDITAR - L'ALUMNE HA D'IMPLEMENTAR
-            alert('Funcionalitat d\'editar per implementar');
+            startEditing(task, li);
         });
         
         const deleteBtn = document.createElement('button');
@@ -131,6 +129,49 @@ function renderTasks() {
     });
     
     updatePendingCount();
+}
+
+function startEditing(task, li) {
+    li.innerHTML = '';
+
+    const editInput = document.createElement('input');
+    editInput.type = 'text';
+    editInput.className = 'edit-input';
+    editInput.value = task.text;
+
+    const actionsDiv = document.createElement('div');
+    actionsDiv.className = 'task-actions';
+
+    const saveBtn = document.createElement('button');
+    saveBtn.textContent = '✓';
+    saveBtn.className = 'save-btn';
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.textContent = '✗';
+    cancelBtn.className = 'cancel-btn';
+
+    const saveEdit = () => {
+        const newText = editInput.value.trim();
+        if (newText === '') return;
+        task.text = newText;
+        saveTasks();
+        renderTasks();
+    };
+
+    saveBtn.addEventListener('click', saveEdit);
+    cancelBtn.addEventListener('click', () => renderTasks());
+    editInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') saveEdit();
+        if (e.key === 'Escape') renderTasks();
+    });
+
+    actionsDiv.appendChild(saveBtn);
+    actionsDiv.appendChild(cancelBtn);
+
+    li.appendChild(editInput);
+    li.appendChild(actionsDiv);
+
+    editInput.focus();
 }
 
 function addTask() {
@@ -158,9 +199,11 @@ function addTask() {
     renderTasks();
 }
 
-// BUG #2: No guarda ni carrega de localStorage correctament
 function loadTasks() {
-    // AQUESTA FUNCIÓ ESTÀ INCOMPLETA
+    const stored = localStorage.getItem('tasks');
+    if (stored) {
+        tasks = JSON.parse(stored);
+    }
     renderTasks();
 }
 

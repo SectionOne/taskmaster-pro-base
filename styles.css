@@ -194,7 +194,6 @@ h1 {
     padding: 30px;
 }
 
-/* BUG #3: Responsive trencat - Falten regles */
 @media (max-width: 600px) {
     .container {
         padding: 15px;
@@ -207,6 +206,24 @@ h1 {
     .add-form button {
         width: 100%;
     }
-    
-    /* FALTEN regles per .task-item en mòbil */
+
+    .task-item {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .task-text {
+        font-size: 15px;
+        word-break: break-word;
+    }
+
+    .task-actions {
+        margin-left: auto;
+    }
+
+    .edit-input {
+        width: 100%;
+        flex: 1 1 100%;
+    }
 }
