@@ -29,7 +29,7 @@ let searchTerm = '';
 
 // BUG #1: Funció de comptador mal implementada
 function updatePendingCount() {
-    const pendingCount = 0; // BUG: Sempre 0
+    const pendingCount = tasks.filter(task => task.completed === false).length;
     document.getElementById('pendingCount').textContent = pendingCount;
 }
 
