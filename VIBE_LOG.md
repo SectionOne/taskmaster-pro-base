@@ -286,3 +286,113 @@ En aquesta sessió no vaig detectar cap al·lucinació. Cursor va aplicar una so
 
 Vaig comprovar que el comptador no necessita un estat independent. Es pot calcular directament a partir de l'array `tasks`, evitant que el valor mostrat quedi desincronitzat respecte de les dades reals.
 
+---
+
+## Sessió 4 — Correcció del Bug 3: disseny responsive
+
+### Objectiu
+
+Corregir el disseny de les tasques en pantalles de menys de 600 píxels per evitar desbordaments i superposicions.
+
+### Diagnòstic previ
+
+Durant el diagnòstic inicial vaig comprovar que la media query només adaptava el contenidor, el formulari i el botó d'afegir. No hi havia regles específiques per a `.task-item` ni per a `.task-actions`.
+
+### Eina utilitzada
+
+Cursor amb `Cmd+K` sobre la media query de `styles.css`.
+
+### Prompt utilitzat
+
+```text
+Modifica únicament aquesta media query per corregir el disseny en pantalles de
+menys de 600 píxels.
+
+Requisits:
+
+- Evita que `.task-item` surti del contenidor.
+- Permet que el contingut de la tasca s'adapti o salti de línia.
+- Mantén el checkbox visible.
+- Fes que `.task-actions` es mantingui visible i no se superposi amb el text.
+- Assegura que el text llarg es pugui trencar correctament.
+- Mantén els botons d'editar i eliminar fàcils de prémer.
+- No modifiquis els estils d'escriptori ni altres parts del fitxer.
+- Utilitza Flexbox i regles senzilles coherents amb el CSS existent.
+```
+
+### Canvi proposat per Cursor
+
+Cursor va afegir regles responsive per:
+
+- convertir `.task-item` en una disposició vertical;
+- permetre que els textos llargs saltessin de línia;
+- mantenir el checkbox visible;
+- situar `.task-actions` en una fila pròpia;
+- evitar que els botons se superposessin amb el text;
+- donar als botons una mida mínima adequada per a pantalles tàctils;
+- adaptar `.edit-input` a l'amplada disponible.
+
+### Verificació del canvi
+
+Abans d'acceptar-lo vaig comprovar que:
+
+- els canvis quedaven dins de la media query `max-width: 600px`;
+- no es modificaven els estils d'escriptori;
+- s'afegien regles específiques per a `.task-item`;
+- el text llarg podia trencar-se;
+- els botons quedaven visibles i separats;
+- el checkbox continuava sent accessible.
+
+La proposta era correcta i vaig acceptar-la.
+
+### Proves realitzades
+
+Vaig obrir `index.html` directament al navegador, sense instal·lar Live Server, i vaig utilitzar les eines de desenvolupador per simular una pantalla mòbil.
+
+Vaig comprovar que:
+
+1. Les tasques no sortien del contenidor.
+2. No apareixia desplaçament horitzontal.
+3. Els textos llargs saltaven de línia.
+4. El checkbox continuava visible.
+5. Els botons d'editar i eliminar no se superposaven.
+6. La data de venciment es mostrava correctament.
+7. El disseny general es mantenia usable en pantalla mòbil.
+
+### Resultat
+
+Les proves es van superar i l'aplicació es visualitza correctament en pantalles
+petites. Les tasques es mantenen dins del contenidor, els textos llargs s'adapten
+i els botons no se superposen.
+
+El resultat és funcional i compleix els requisits de la pràctica. Tot i això,
+la disposició vertical dels elements ocupa bastant espai i l'experiència d'usuari
+es podria millorar amb una distribució més compacta i un disseny visual més
+treballat.
+
+He decidit no afegir més canvis perquè la solució actual és acceptable, resol el
+bug crític i compleix l'abast demanat. Fer més modificacions podria ampliar
+innecessàriament la tasca o introduir nous errors.
+
+Per tant, el **Bug 3 queda resolt i verificat**, tot i que hi ha marge de millora
+en el disseny i en l'experiència d'usuari.
+
+### Al·lucinacions o errors de la IA
+
+En aquesta sessió no vaig detectar cap al·lucinació ni cap error funcional en la
+proposta de Cursor. La solució generada era correcta, però no necessàriament la
+millor solució possible des del punt de vista visual o d'experiència d'usuari.
+
+Vaig valorar el resultat després de provar-lo i vaig decidir conservar-lo perquè
+complia els requisits, encara que es podria refinar més.
+
+### Aprenentatge
+
+Vaig comprovar que una solució pot ser tècnicament correcta sense ser perfecta
+des del punt de vista de disseny o d'experiència d'usuari.
+
+També vaig aprendre que cal saber limitar l'abast dels canvis: en aquest cas,
+l'objectiu principal era evitar desbordaments i superposicions en mòbil. Una
+vegada assolit aquest objectiu, vaig prioritzar una solució estable i verificable
+en lloc de continuar modificant el disseny sense que fos necessari.
+
