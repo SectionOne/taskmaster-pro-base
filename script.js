@@ -76,8 +76,10 @@ function renderTasks() {
         // BUG #2: No guarda a localStorage
         checkbox.addEventListener('change', () => {
             task.completed = checkbox.checked;
+            saveTasks();
             renderTasks();
         });
+   
         
         // Contenidor text i data
         const textContainer = document.createElement('div');
@@ -160,7 +162,20 @@ function addTask() {
 
 // BUG #2: No guarda ni carrega de localStorage correctament
 function loadTasks() {
-    // AQUESTA FUNCIÓ ESTÀ INCOMPLETA
+    const data = localStorage.getItem('tasks');
+    if (data) {
+        try {
+            const parsed = JSON.parse(data);
+            if (Array.isArray(parsed)) {
+                tasks = parsed;
+            } else {
+                console.warn('Les dades de localStorage "tasks" no són un array. Es conserven les tasques inicials.');
+            }
+        } catch (e) {
+            console.warn('Error al parsejar les dades de localStorage per "tasks":', e);
+            // Es conserven les tasques inicials
+        }
+    }
     renderTasks();
 }
 
