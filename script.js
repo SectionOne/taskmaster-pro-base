@@ -65,8 +65,31 @@ function renderTasks() {
         const li = document.createElement('li');
         li.className = 'task-item';
         
-        // Comprovar si està vençuda
-        const isOverdue = task.dueDate && !task.completed && new Date(task.dueDate) < new Date();
+        // Nova lògica per tractar les dates com a locals i comparar correctament
+        let isOverdue = false;
+        let dueDateObj = null;
+
+        if (task.dueDate) {
+            // Parseja "YYYY-MM-DD" manualment a components locals
+            const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(task.dueDate);
+            if (match) {
+                const year = parseInt(match[1], 10);
+                const month = parseInt(match[2], 10) - 1; // JS months are 0-indexed
+                const day = parseInt(match[3], 10);
+                // Crea la data sense hora (a mitjanit local)
+                dueDateObj = new Date(year, month, day);
+                
+                // Data actual també a mitjanit local
+                const now = new Date();
+                const todayLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+                // Una tasca pendent es considera vençuda si la data límit és avui o anterior
+                if (!task.completed && dueDateObj <= todayLocal) {
+                    isOverdue = true;
+                }
+            }
+        }
+
         if (isOverdue) li.classList.add('overdue');
         
         // Checkbox
@@ -79,24 +102,23 @@ function renderTasks() {
             saveTasks();
             renderTasks();
         });
-   
-        
+
         // Contenidor text i data
         const textContainer = document.createElement('div');
         textContainer.style.flex = '1';
-        
+
         const span = document.createElement('span');
         span.className = 'task-text';
         if (task.completed) span.classList.add('completed');
         span.textContent = task.text;
-        
+
         textContainer.appendChild(span);
-        
-        if (task.dueDate) {
+
+        if (task.dueDate && dueDateObj instanceof Date && !isNaN(dueDateObj)) {
             const dateSpan = document.createElement('div');
             dateSpan.className = 'task-due-date';
             if (isOverdue) dateSpan.classList.add('overdue');
-            const formattedDate = new Date(task.dueDate).toLocaleDateString('ca-ES');
+            const formattedDate = dueDateObj.toLocaleDateString('ca-ES');
             dateSpan.textContent = `📅 ${formattedDate}`;
             if (isOverdue) dateSpan.textContent += ' Vençuda';
             textContainer.appendChild(dateSpan);

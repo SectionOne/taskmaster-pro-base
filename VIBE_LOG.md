@@ -732,3 +732,174 @@ Cursor va generar la versió final, jo la vaig aplicar i després vaig comprovar
 Aquesta sessió em va mostrar que Cursor pot revisar i millorar la seva pròpia proposta dins de la mateixa resposta.
 
 També vaig comprovar la importància de provar el resultat final, especialment la persistència després de recarregar, la cancel·lació, les tasques amb data de venciment i el funcionament amb una cerca activa.
+
+---
+
+## Sessió 7 — Correcció i verificació de la data de venciment
+
+### Objectiu
+
+Comprovar la funcionalitat de data de venciment i corregir el tractament de les dates perquè les tasques pendents amb venciment avui o en una data passada mostressin correctament l'indicador visual.
+
+### Situació inicial
+
+El projecte ja incloïa gran part de la funcionalitat:
+
+- un camp `input type="date"` al formulari;
+- la propietat `dueDate` dins de cada tasca;
+- persistència de la data a `localStorage`;
+- visualització de la data al costat del text;
+- classes CSS per destacar les tasques vençudes.
+
+Tanmateix, la comprovació de venciment utilitzava:
+
+```js
+new Date(task.dueDate) < new Date()
+```
+
+Aquesta comparació interpretava el valor `YYYY-MM-DD` com una data UTC i el comparava amb una data que també incloïa l'hora actual. Això podia provocar resultats incorrectes segons la zona horària i no garantia que una tasca amb venciment avui es marqués correctament.
+
+### Eina utilitzada
+
+Primer vaig utilitzar Cursor en mode **Ask** per analitzar la implementació existent sense modificar fitxers.
+
+Després vaig utilitzar `Cmd+K` sobre el bloc relacionat amb la data de venciment dins de `renderTasks()`.
+
+### Prompt d'anàlisi utilitzat
+
+```text
+Analitza únicament la funcionalitat de data de venciment del projecte, sense
+modificar cap fitxer.
+
+Comprova si compleix aquests requisits:
+
+1. El formulari té un input type="date".
+2. La data és opcional.
+3. La data queda guardada dins de cada tasca i persisteix a localStorage.
+4. La data es mostra al costat del text de la tasca.
+5. Una data passada mostra un indicador visual.
+6. La data d'avui també mostra un indicador visual.
+7. Una data futura no es marca com a vençuda.
+8. Indica si el tractament de dates pot provocar errors de zona horària o
+   comparacions incorrectes.
+9. Comprova què passa amb una tasca completada que té una data passada.
+
+Cita les funcions i les línies concretes que justifiquen la resposta.
+No apliquis cap canvi.
+```
+
+### Diagnòstic de Cursor
+
+Cursor va concloure que la funcionalitat estava implementada parcialment.
+
+Va confirmar que:
+
+- la data era opcional;
+- es guardava a `localStorage`;
+- es mostrava a la tasca;
+- una data passada rebia un indicador visual;
+- una tasca completada no es mostrava com a vençuda.
+
+També va detectar que `new Date("YYYY-MM-DD")` interpreta la data com a mitjanit UTC. Això podia provocar:
+
+- que la data d'avui es marqués de manera inconsistent;
+- comparacions dependents de l'hora;
+- possibles canvis de dia durant la visualització en determinades zones horàries.
+
+### Prompt de correcció utilitzat
+
+```text
+Modifica únicament la lògica relacionada amb la data de venciment dins de
+renderTasks().
+
+Problema:
+task.dueDate té format "YYYY-MM-DD", però new Date(task.dueDate) s'interpreta
+com una data UTC. Això pot provocar errors de zona horària i no garanteix que
+una tasca amb venciment avui es marqui correctament.
+
+Requisits:
+
+1. Converteix task.dueDate en una data local separant any, mes i dia.
+2. Normalitza la data actual a mitjanit local.
+3. Considera vençuda una tasca pendent si la seva data és avui o anterior.
+4. Una tasca completada no s'ha de marcar com a vençuda.
+5. Utilitza la mateixa data local per mostrar-la amb
+   toLocaleDateString('ca-ES'), evitant canvis de dia per zona horària.
+6. Mantén les classes overdue i el text "Vençuda" existents.
+7. No modifiquis altres funcionalitats ni altres fitxers.
+8. Si la data no és vàlida, evita que l'aplicació es trenqui.
+
+Encara que la selecció inclogui el checkbox i la creació del text de la tasca,
+no modifiquis aquestes parts. Canvia únicament el càlcul de isOverdue i la
+conversió/formateig de task.dueDate.
+
+Mostra'm els canvis proposats abans d'aplicar-los.
+```
+
+### Canvi proposat per Cursor
+
+Cursor va modificar el tractament de la data perquè:
+
+- validés el format `YYYY-MM-DD`;
+- separés manualment l'any, el mes i el dia;
+- creés la data a mitjanit local;
+- normalitzés també la data actual a mitjanit local;
+- utilitzés `dueDateObj <= todayLocal`;
+- només marqués com a vençudes les tasques pendents;
+- utilitzés el mateix objecte local per mostrar la data;
+- evités mostrar dates invàlides.
+
+### Verificació de la proposta
+
+Abans d'acceptar-la vaig comprovar que:
+
+- la comparació incloïa tant avui com les dates anteriors;
+- les tasques futures no es marcaven com a vençudes;
+- les tasques completades quedaven excloses de l'indicador;
+- la data es formatava amb el mateix objecte local;
+- no es modificaven altres funcionalitats.
+
+La proposta era correcta i la vaig acceptar.
+
+### Proves realitzades
+
+Vaig crear i comprovar els casos següents:
+
+1. Una tasca sense data no mostrava cap indicador.
+2. Una tasca amb data anterior a avui apareixia com a vençuda.
+3. Una tasca amb data d'avui també apareixia com a vençuda.
+4. Una tasca amb data futura no apareixia com a vençuda.
+5. En completar una tasca amb data passada, desapareixia l'indicador de vençuda, però la data continuava visible.
+6. Després de recarregar la pàgina, les dates i els estats es mantenien.
+7. Les dates es mostraven correctament sense canviar al dia anterior o posterior.
+
+### Resultat
+
+Totes les proves es van superar.
+
+La data continua sent opcional, es guarda a `localStorage`, es mostra correctament i les tasques pendents amb venciment avui o anterior reben un indicador visual clar.
+
+Per tant, la funcionalitat de **data de venciment queda completada i verificada**.
+
+### Al·lucinacions o errors de la IA
+
+En aquesta sessió no vaig detectar cap error en la proposta final de Cursor.
+
+L'anàlisi va identificar correctament un problema que no era evident només observant l'aplicació: la interpretació UTC de les dates en format `YYYY-MM-DD`.
+
+### Què vaig corregir manualment?
+
+No vaig modificar manualment el codi. Vaig revisar la proposta de Cursor, la vaig acceptar i vaig executar les proves manuals.
+
+### Aprenentatge
+
+Personalment, probablement no hauria detectat el problema relacionat amb el fus
+horari només observant el funcionament de l'aplicació. La funcionalitat semblava
+correcta en les proves més evidents, però l'anàlisi de Cursor va posar de manifest
+que `new Date("YYYY-MM-DD")` pot interpretar la data en UTC i provocar resultats
+diferents segons la zona horària.
+
+Aquest cas m'ha ajudat a veure que la IA també pot ser útil per identificar casos
+límit tècnics que són fàcils de passar per alt. Tot i això, vaig comprovar la
+proposta amb proves de dates passades, actuals i futures abans de donar-la per
+bona.
