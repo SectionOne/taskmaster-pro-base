@@ -26,10 +26,10 @@ let tasks = [
 ];
 
 let searchTerm = '';
+let editingTaskId = null;
 
-// BUG #1: Funció de comptador mal implementada
 function updatePendingCount() {
-    const pendingCount = 0; // BUG: Sempre 0
+    const pendingCount = tasks.filter(task => !task.completed).length;
     document.getElementById('pendingCount').textContent = pendingCount;
 }
 
@@ -73,9 +73,9 @@ function renderTasks() {
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
         checkbox.checked = task.completed;
-        // BUG #2: No guarda a localStorage
         checkbox.addEventListener('change', () => {
             task.completed = checkbox.checked;
+            saveTasks();
             renderTasks();
         });
         
@@ -83,46 +83,82 @@ function renderTasks() {
         const textContainer = document.createElement('div');
         textContainer.style.flex = '1';
         
-        const span = document.createElement('span');
-        span.className = 'task-text';
-        if (task.completed) span.classList.add('completed');
-        span.textContent = task.text;
-        
-        textContainer.appendChild(span);
-        
-        if (task.dueDate) {
-            const dateSpan = document.createElement('div');
-            dateSpan.className = 'task-due-date';
-            if (isOverdue) dateSpan.classList.add('overdue');
-            const formattedDate = new Date(task.dueDate).toLocaleDateString('ca-ES');
-            dateSpan.textContent = `📅 ${formattedDate}`;
-            if (isOverdue) dateSpan.textContent += ' Vençuda';
-            textContainer.appendChild(dateSpan);
-        }
-        
         // Botons d'acció
         const actionsDiv = document.createElement('div');
         actionsDiv.className = 'task-actions';
         
-        const editBtn = document.createElement('button');
-        editBtn.textContent = '✏️';
-        editBtn.className = 'edit-btn';
-        editBtn.addEventListener('click', () => {
-            // FUNCIONALITAT D'EDITAR - L'ALUMNE HA D'IMPLEMENTAR
-            alert('Funcionalitat d\'editar per implementar');
-        });
-        
-        const deleteBtn = document.createElement('button');
-        deleteBtn.textContent = '🗑️';
-        deleteBtn.className = 'delete-btn';
-        deleteBtn.addEventListener('click', () => {
-            tasks = tasks.filter(t => t.id !== task.id);
-            saveTasks();
-            renderTasks();
-        });
-        
-        actionsDiv.appendChild(editBtn);
-        actionsDiv.appendChild(deleteBtn);
+        if (task.id === editingTaskId) {
+            const editInput = document.createElement('input');
+            editInput.type = 'text';
+            editInput.className = 'edit-input';
+            editInput.value = task.text;
+            
+            const dateInput = document.createElement('input');
+            dateInput.type = 'date';
+            dateInput.className = 'date-input';
+            dateInput.value = task.dueDate || '';
+            
+            textContainer.appendChild(editInput);
+            textContainer.appendChild(dateInput);
+            
+            const saveBtn = document.createElement('button');
+            saveBtn.textContent = '💾';
+            saveBtn.className = 'save-btn';
+            saveBtn.addEventListener('click', () => {
+                const text = editInput.value.trim();
+                if (text === '') return;
+                task.text = text;
+                task.dueDate = dateInput.value || null;
+                editingTaskId = null;
+                saveTasks();
+                renderTasks();
+            });
+            
+            const cancelBtn = document.createElement('button');
+            cancelBtn.textContent = '✖️';
+            cancelBtn.className = 'cancel-btn';
+            cancelBtn.addEventListener('click', cancelEdit);
+            
+            actionsDiv.appendChild(saveBtn);
+            actionsDiv.appendChild(cancelBtn);
+        } else {
+            const span = document.createElement('span');
+            span.className = 'task-text';
+            if (task.completed) span.classList.add('completed');
+            span.textContent = task.text;
+            
+            textContainer.appendChild(span);
+            
+            if (task.dueDate) {
+                const dateSpan = document.createElement('div');
+                dateSpan.className = 'task-due-date';
+                if (isOverdue) dateSpan.classList.add('overdue');
+                const formattedDate = new Date(task.dueDate).toLocaleDateString('ca-ES');
+                dateSpan.textContent = `📅 ${formattedDate}`;
+                if (isOverdue) dateSpan.textContent += ' Vençuda';
+                textContainer.appendChild(dateSpan);
+            }
+            
+            const editBtn = document.createElement('button');
+            editBtn.textContent = '✏️';
+            editBtn.className = 'edit-btn';
+            editBtn.addEventListener('click', () => {
+                editingTaskId = task.id;
+                renderTasks();
+            });
+            
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = '🗑️';
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.addEventListener('click', () => {
+                tasks = tasks.filter(t => t.id !== task.id);
+                saveTasks();
+                renderTasks();
+            });
+            
+            actionsDiv.appendChild(editBtn);
+            actionsDiv.appendChild(deleteBtn);
+        }
         
         li.appendChild(checkbox);
         li.appendChild(textContainer);
@@ -158,9 +194,16 @@ function addTask() {
     renderTasks();
 }
 
-// BUG #2: No guarda ni carrega de localStorage correctament
+function cancelEdit() {
+    editingTaskId = null;
+    renderTasks();
+}
+
 function loadTasks() {
-    // AQUESTA FUNCIÓ ESTÀ INCOMPLETA
+    const savedTasks = localStorage.getItem('tasks');
+    if (savedTasks) {
+        tasks = JSON.parse(savedTasks);
+    }
     renderTasks();
 }
 
