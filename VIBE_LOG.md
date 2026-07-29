@@ -396,3 +396,40 @@ l'objectiu principal era evitar desbordaments i superposicions en mòbil. Una
 vegada assolit aquest objectiu, vaig prioritzar una solució estable i verificable
 en lloc de continuar modificant el disseny sense que fos necessari.
 
+## Sessió 5 — Verificació de la cerca en temps real
+
+### Observació inicial
+
+L'enunciat indicava que calia afegir una funcionalitat de cerca en temps real.
+Tanmateix, durant la revisió del projecte vaig detectar que el repositori base ja
+incloïa aquesta funcionalitat.
+
+### Eina utilitzada
+
+Cursor en mode Ask.
+
+### Verificació
+
+Cursor va analitzar `index.html` i `script.js` i va confirmar que:
+
+- ja existia un camp de cerca sobre la llista;
+- l'esdeveniment `input` actualitzava la llista mentre s'escrivia;
+- la cerca ignorava majúscules i minúscules;
+- es mostrava el missatge «No s'han trobat tasques»;
+- el comptador continuava mostrant totes les tasques pendents.
+
+Després vaig provar manualment cerques completes, parcials, en majúscules i sense
+coincidències. També vaig comprovar que, en buidar la cerca, tornaven a aparèixer
+totes les tasques.
+
+### Resultat
+
+La funcionalitat complia els requisits de l'enunciat i funcionava correctament,
+per la qual cosa vaig decidir no modificar-la.
+
+### Reflexió
+
+No vaig fer canvis innecessaris només perquè l'enunciat parlava d'implementar la
+funcionalitat. Vaig prioritzar verificar el comportament existent i evitar
+introduir regressions en un codi que ja complia els requisits.
+
