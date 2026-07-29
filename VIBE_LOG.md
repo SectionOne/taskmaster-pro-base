@@ -429,7 +429,306 @@ per la qual cosa vaig decidir no modificar-la.
 
 ### Reflexió
 
-No vaig fer canvis innecessaris només perquè l'enunciat parlava d'implementar la
-funcionalitat. Vaig prioritzar verificar el comportament existent i evitar
+No vaig fer canvis perquè l'enunciat parlava d'implementar la
+funcionalitat. Vaig verificar el comportament existent i evitar
 introduir regressions en un codi que ja complia els requisits.
 
+---
+
+## Sessió 6 — Implementació de l'edició de tasques
+
+### Objectiu
+
+Implementar la funcionalitat que permet modificar el text d'una tasca, desar els canvis a `localStorage` o cancel·lar l'edició.
+
+### Situació inicial
+
+El botó d'edició ja existia, però el seu esdeveniment només mostrava un missatge amb `alert()` i no permetia modificar la tasca.
+
+### Eina utilitzada
+
+Cursor en mode **Agent**, equivalent al Composer indicat a l'enunciat.
+
+### Prompt utilitzat
+
+```text
+Implementa únicament la funcionalitat d'editar tasques a script.js.
+
+Context:
+- El botó editBtn actual només mostra un alert provisional.
+- Ja existeixen al CSS les classes .edit-input, .save-btn i .cancel-btn.
+- Les tasques tenen id, text, completed, createdAt i dueDate.
+- La funció saveTasks() guarda l'array tasks a localStorage.
+- La llista es renderitza amb renderTasks() i pot tenir un filtre de cerca actiu.
+
+Requisits:
+
+1. En fer clic al botó d'editar, substitueix visualment el text de la tasca per
+   un input editable amb el text actual.
+2. Substitueix els botons d'editar i eliminar per:
+   - un botó de desar amb el símbol ✓ i classe save-btn;
+   - un botó de cancel·lar amb el símbol ✗ i classe cancel-btn.
+3. En desar:
+   - elimina espais inicials i finals;
+   - no permetis guardar un text buit;
+   - actualitza task.text;
+   - executa saveTasks();
+   - executa renderTasks().
+4. En cancel·lar:
+   - no modifiquis la tasca;
+   - executa renderTasks() per restaurar la vista normal.
+5. Mantén sense canvis completed, createdAt i dueDate.
+6. L'edició ha de continuar funcionant quan hi ha un filtre de cerca actiu.
+7. En entrar en mode edició, posa el focus a l'input.
+8. No modifiquis index.html ni styles.css.
+9. No reescriguis tota l'aplicació ni implementis altres funcionalitats.
+
+Mostra'm primer els canvis proposats abans d'aplicar-los.
+```
+
+### Primera proposta de Cursor
+
+En la primera explicació, Cursor va mostrar una versió que contenia dos problemes:
+
+- executava `textContainer.replaceChild(editInput, span)` dues vegades;
+- feia referència a `dateSpan` fora del bloc on aquesta variable es creava.
+
+Aquesta proposta hauria pogut provocar un error, ja que després del primer `replaceChild` el `span` ja no era fill de `textContainer`. A més, `dateSpan` no existia per a les tasques sense data de venciment.
+
+### Com es va solucionar
+
+Abans d'aplicar el canvi, vaig revisar la proposta. Cursor també va detectar la confusió i va presentar una versió final neta que:
+
+- executava `replaceChild` una sola vegada;
+- no feia cap referència incorrecta a `dateSpan`;
+- mantenia la data dins del contenidor;
+- només modificava l'esdeveniment del botó d'edició.
+
+Vaig comprovar el codi final abans d'acceptar-lo.
+
+### Canvi implementat
+
+En prémer el botó del llapis:
+
+- es crea un `input` amb el text actual;
+- el text es substitueix per aquest camp editable;
+- els botons d'editar i eliminar es substitueixen per `✓` i `✗`;
+- l'input rep el focus automàticament.
+
+En desar:
+
+- s'eliminen els espais inicials i finals;
+- s'impedeix guardar un text buit;
+- s'actualitza `task.text`;
+- s'executa `saveTasks()`;
+- es torna a renderitzar la llista.
+
+En cancel·lar, es torna a renderitzar la tasca sense modificar-ne el text.
+
+### Proves realitzades
+
+1. Vaig prémer el botó d'edició i el text es va convertir en un camp editable.
+2. Van aparèixer correctament els botons `✓` i `✗`.
+3. Vaig modificar una tasca i vaig desar els canvis.
+4. Vaig recarregar la pàgina i el text modificat es va mantenir.
+5. Vaig modificar una tasca i vaig cancel·lar l'edició; el text original es va conservar.
+6. Vaig intentar guardar un text buit i la tasca no es va modificar.
+7. Vaig editar una tasca amb data de venciment i la data es va mantenir.
+8. Vaig editar una tasca mentre hi havia un filtre de cerca actiu i la funcionalitat va continuar treballant correctament.
+
+### Resultat
+
+Totes les proves es van superar. L'edició és funcional, permet desar i cancel·lar, guarda els canvis a `localStorage` i respecta el filtre de cerca actiu.
+
+Per tant, la funcionalitat d'**editar tasques queda implementada i verificada**.
+
+### Al·lucinacions o errors de la IA
+
+La primera proposta contenia codi duplicat i una referència potencialment incorrecta a una variable. L'error es va detectar durant la revisió prèvia i no es va arribar a aplicar.
+
+Aquesta situació mostra la importància de revisar el diff i el codi generat per la IA abans d'acceptar els canvis.
+
+### Aprenentatge
+
+Vaig aprendre que fins i tot quan Cursor explica correctament els requisits, la primera implementació proposada pot contenir inconsistències.
+
+Revisar la proposta abans d'aplicar-la va evitar introduir un error nou. També vaig comprovar que limitar el prompt a una funcionalitat i un fitxer concret facilita obtenir canvis més controlats.
+
+---
+
+---
+
+## Sessió 6 — Implementació de l'edició de tasques
+
+### Objectiu
+
+Implementar una funcionalitat que permeti editar el text d'una tasca, desar els canvis a `localStorage` o cancel·lar l'edició sense modificar les dades originals.
+
+### Situació inicial
+
+El botó d'edició ja existia a `script.js`, però el seu esdeveniment només mostrava un missatge provisional amb `alert()`:
+
+```js
+editBtn.addEventListener('click', () => {
+    alert('Funcionalitat d\'editar per implementar');
+});
+```
+
+Per tant, el botó encara no permetia modificar el text de les tasques.
+
+### Eina utilitzada
+
+Cursor en mode **Agent**, equivalent al Composer indicat a l'enunciat.
+
+### Prompt utilitzat
+
+```text
+Implementa únicament la funcionalitat d'editar tasques a script.js.
+
+Context:
+- El botó editBtn actual només mostra un alert provisional.
+- Ja existeixen al CSS les classes .edit-input, .save-btn i .cancel-btn.
+- Les tasques tenen id, text, completed, createdAt i dueDate.
+- La funció saveTasks() guarda l'array tasks a localStorage.
+- La llista es renderitza amb renderTasks() i pot tenir un filtre de cerca actiu.
+
+Requisits:
+
+1. En fer clic al botó d'editar, substitueix visualment el text de la tasca per
+   un input editable amb el text actual.
+2. Substitueix els botons d'editar i eliminar per:
+   - un botó de desar amb el símbol ✓ i classe save-btn;
+   - un botó de cancel·lar amb el símbol ✗ i classe cancel-btn.
+3. En desar:
+   - elimina espais inicials i finals;
+   - no permetis guardar un text buit;
+   - actualitza task.text;
+   - executa saveTasks();
+   - executa renderTasks().
+4. En cancel·lar:
+   - no modifiquis la tasca;
+   - executa renderTasks() per restaurar la vista normal.
+5. Mantén sense canvis completed, createdAt i dueDate.
+6. L'edició ha de continuar funcionant quan hi ha un filtre de cerca actiu.
+7. En entrar en mode edició, posa el focus a l'input.
+8. No modifiquis index.html ni styles.css.
+9. No reescriguis tota l'aplicació ni implementis altres funcionalitats.
+
+Mostra'm primer els canvis proposats abans d'aplicar-los.
+```
+
+### Resposta de Cursor
+
+Cursor va indicar que només modificaria l'esdeveniment del botó `editBtn` a `script.js`, sense fer canvis a `index.html`, `styles.css` ni a altres funcions.
+
+Dins de la mateixa resposta, Cursor va generar dues versions:
+
+1. Una primera proposta inicial.
+2. Una «versió neta i final» millorada, més simple i sense les errates de la primera proposta.
+
+Cursor va fer aquesta millora automàticament, sense que jo hagués de demanar una nova generació.
+
+### Revisió de la proposta
+
+Vaig aplicar la segona versió, que Cursor havia identificat com la versió final.
+
+No vaig modificar manualment el codi. Després d'aplicar-lo, vaig comprovar el comportament de la funcionalitat mitjançant proves manuals.
+
+### Codi final aplicat
+
+```js
+editBtn.addEventListener('click', () => {
+    const editInput = document.createElement('input');
+    editInput.type = 'text';
+    editInput.className = 'edit-input';
+    editInput.value = task.text;
+
+    textContainer.replaceChild(editInput, span);
+
+    actionsDiv.innerHTML = '';
+
+    const saveBtn = document.createElement('button');
+    saveBtn.textContent = '✓';
+    saveBtn.className = 'save-btn';
+    saveBtn.addEventListener('click', () => {
+        const newText = editInput.value.trim();
+        if (newText === '') return;
+        task.text = newText;
+        saveTasks();
+        renderTasks();
+    });
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.textContent = '✗';
+    cancelBtn.className = 'cancel-btn';
+    cancelBtn.addEventListener('click', () => {
+        renderTasks();
+    });
+
+    actionsDiv.appendChild(saveBtn);
+    actionsDiv.appendChild(cancelBtn);
+    editInput.focus();
+});
+```
+
+### Funcionament implementat
+
+En prémer el botó del llapis:
+
+- es crea un camp `input` amb el text actual de la tasca;
+- el text original se substitueix pel camp editable;
+- els botons d'editar i eliminar desapareixen;
+- apareixen els botons de desar `✓` i cancel·lar `✗`;
+- el focus se situa automàticament dins del camp d'edició.
+
+En desar:
+
+- s'eliminen els espais inicials i finals;
+- no es permet guardar un text buit;
+- s'actualitza `task.text`;
+- s'executa `saveTasks()`;
+- es torna a renderitzar la llista.
+
+En cancel·lar:
+
+- no es modifica el text de la tasca;
+- es torna a renderitzar la llista amb el valor anterior.
+
+Les propietats `completed`, `createdAt` i `dueDate` es mantenen sense canvis.
+
+### Proves realitzades
+
+1. Vaig prémer el botó del llapis i el text es va convertir en un camp editable.
+2. Vaig comprovar que apareixien els botons `✓` i `✗`.
+3. Vaig modificar el text d'una tasca i vaig desar els canvis.
+4. Vaig recarregar la pàgina i el text modificat es va mantenir.
+5. Vaig iniciar una nova edició, vaig canviar el text i vaig cancel·lar-la; el text anterior es va conservar.
+6. Vaig intentar desar un text buit i la tasca no es va modificar.
+7. Vaig editar una tasca amb data de venciment i la data es va mantenir.
+8. Vaig editar una tasca mentre hi havia un filtre de cerca actiu i la funcionalitat va continuar funcionant correctament.
+
+### Resultat
+
+Totes les proves es van superar.
+
+La funcionalitat permet editar, desar i cancel·lar els canvis. El text modificat es guarda a `localStorage`, es manté després de recarregar la pàgina i l'edició respecta el filtre de cerca actiu.
+
+Per tant, la funcionalitat d'**editar tasques queda implementada i verificada**.
+
+### Al·lucinacions o errors de la IA
+
+Cursor va mostrar una primera proposta i, tot seguit, una versió final millorada i sense les errates de la primera.
+
+En el codi final aplicat no vaig detectar cap error funcional. No vaig haver de corregir manualment el codi ni demanar una nova generació.
+
+### Què vaig corregir manualment?
+
+No vaig fer cap correcció manual en aquesta funcionalitat.
+
+Cursor va generar la versió final, jo la vaig aplicar i després vaig comprovar que funcionava correctament.
+
+### Aprenentatge
+
+Aquesta sessió em va mostrar que Cursor pot revisar i millorar la seva pròpia proposta dins de la mateixa resposta.
+
+També vaig comprovar la importància de provar el resultat final, especialment la persistència després de recarregar, la cancel·lació, les tasques amb data de venciment i el funcionament amb una cerca activa.

@@ -110,8 +110,36 @@ function renderTasks() {
         editBtn.textContent = '✏️';
         editBtn.className = 'edit-btn';
         editBtn.addEventListener('click', () => {
-            // FUNCIONALITAT D'EDITAR - L'ALUMNE HA D'IMPLEMENTAR
-            alert('Funcionalitat d\'editar per implementar');
+            const editInput = document.createElement('input');
+            editInput.type = 'text';
+            editInput.className = 'edit-input';
+            editInput.value = task.text;
+
+            textContainer.replaceChild(editInput, span);
+
+            actionsDiv.innerHTML = '';
+
+            const saveBtn = document.createElement('button');
+            saveBtn.textContent = '✓';
+            saveBtn.className = 'save-btn';
+            saveBtn.addEventListener('click', () => {
+                const newText = editInput.value.trim();
+                if (newText === '') return;
+                task.text = newText;
+                saveTasks();
+                renderTasks();
+            });
+
+            const cancelBtn = document.createElement('button');
+            cancelBtn.textContent = '✗';
+            cancelBtn.className = 'cancel-btn';
+            cancelBtn.addEventListener('click', () => {
+                renderTasks();
+            });
+
+            actionsDiv.appendChild(saveBtn);
+            actionsDiv.appendChild(cancelBtn);
+            editInput.focus();
         });
         
         const deleteBtn = document.createElement('button');
