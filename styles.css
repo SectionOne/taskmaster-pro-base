@@ -199,14 +199,66 @@ h1 {
     .container {
         padding: 15px;
     }
-    
+
     .add-form {
         flex-direction: column;
     }
-    
+
     .add-form button {
         width: 100%;
     }
-    
-    /* FALTEN regles per .task-item en mòbil */
+
+    /* Regles per .task-item i fills en mòbil */
+    .task-item {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 12px 8px;
+        word-break: break-word;
+        overflow-wrap: break-word;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .task-item input[type="checkbox"] {
+        align-self: flex-start;
+        margin-bottom: 6px;
+        margin-right: 0;
+        min-width: 24px;
+        min-height: 24px;
+        /* Assegura visibilitat */
+    }
+
+    .task-item > div {
+        width: 100%;
+    }
+
+    .task-text,
+    .task-due-date {
+        word-break: break-word;
+        overflow-wrap: anywhere;
+    }
+
+    .task-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+        width: 100%;
+        margin-top: 0;
+    }
+
+    .task-actions button {
+        min-width: 44px;
+        min-height: 44px;
+        font-size: 20px;
+        /* Apte per dits i fàcil de prémer */
+    }
+
+    .edit-input {
+        font-size: 16px;
+        min-width: 0;
+        width: 100%;
+        box-sizing: border-box;
+    }
 }

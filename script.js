@@ -29,7 +29,7 @@ let searchTerm = '';
 
 // BUG #1: Funció de comptador mal implementada
 function updatePendingCount() {
-    const pendingCount = 0; // BUG: Sempre 0
+    const pendingCount = tasks.filter(task => task.completed === false).length;
     document.getElementById('pendingCount').textContent = pendingCount;
 }
 
@@ -65,8 +65,31 @@ function renderTasks() {
         const li = document.createElement('li');
         li.className = 'task-item';
         
-        // Comprovar si està vençuda
-        const isOverdue = task.dueDate && !task.completed && new Date(task.dueDate) < new Date();
+        // Nova lògica per tractar les dates com a locals i comparar correctament
+        let isOverdue = false;
+        let dueDateObj = null;
+
+        if (task.dueDate) {
+            // Parseja "YYYY-MM-DD" manualment a components locals
+            const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(task.dueDate);
+            if (match) {
+                const year = parseInt(match[1], 10);
+                const month = parseInt(match[2], 10) - 1; // JS months are 0-indexed
+                const day = parseInt(match[3], 10);
+                // Crea la data sense hora (a mitjanit local)
+                dueDateObj = new Date(year, month, day);
+                
+                // Data actual també a mitjanit local
+                const now = new Date();
+                const todayLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+                // Una tasca pendent es considera vençuda si la data límit és avui o anterior
+                if (!task.completed && dueDateObj <= todayLocal) {
+                    isOverdue = true;
+                }
+            }
+        }
+
         if (isOverdue) li.classList.add('overdue');
         
         // Checkbox
@@ -76,25 +99,26 @@ function renderTasks() {
         // BUG #2: No guarda a localStorage
         checkbox.addEventListener('change', () => {
             task.completed = checkbox.checked;
+            saveTasks();
             renderTasks();
         });
-        
+
         // Contenidor text i data
         const textContainer = document.createElement('div');
         textContainer.style.flex = '1';
-        
+
         const span = document.createElement('span');
         span.className = 'task-text';
         if (task.completed) span.classList.add('completed');
         span.textContent = task.text;
-        
+
         textContainer.appendChild(span);
-        
-        if (task.dueDate) {
+
+        if (task.dueDate && dueDateObj instanceof Date && !isNaN(dueDateObj)) {
             const dateSpan = document.createElement('div');
             dateSpan.className = 'task-due-date';
             if (isOverdue) dateSpan.classList.add('overdue');
-            const formattedDate = new Date(task.dueDate).toLocaleDateString('ca-ES');
+            const formattedDate = dueDateObj.toLocaleDateString('ca-ES');
             dateSpan.textContent = `📅 ${formattedDate}`;
             if (isOverdue) dateSpan.textContent += ' Vençuda';
             textContainer.appendChild(dateSpan);
@@ -108,8 +132,36 @@ function renderTasks() {
         editBtn.textContent = '✏️';
         editBtn.className = 'edit-btn';
         editBtn.addEventListener('click', () => {
-            // FUNCIONALITAT D'EDITAR - L'ALUMNE HA D'IMPLEMENTAR
-            alert('Funcionalitat d\'editar per implementar');
+            const editInput = document.createElement('input');
+            editInput.type = 'text';
+            editInput.className = 'edit-input';
+            editInput.value = task.text;
+
+            textContainer.replaceChild(editInput, span);
+
+            actionsDiv.innerHTML = '';
+
+            const saveBtn = document.createElement('button');
+            saveBtn.textContent = '✓';
+            saveBtn.className = 'save-btn';
+            saveBtn.addEventListener('click', () => {
+                const newText = editInput.value.trim();
+                if (newText === '') return;
+                task.text = newText;
+                saveTasks();
+                renderTasks();
+            });
+
+            const cancelBtn = document.createElement('button');
+            cancelBtn.textContent = '✗';
+            cancelBtn.className = 'cancel-btn';
+            cancelBtn.addEventListener('click', () => {
+                renderTasks();
+            });
+
+            actionsDiv.appendChild(saveBtn);
+            actionsDiv.appendChild(cancelBtn);
+            editInput.focus();
         });
         
         const deleteBtn = document.createElement('button');
@@ -160,7 +212,20 @@ function addTask() {
 
 // BUG #2: No guarda ni carrega de localStorage correctament
 function loadTasks() {
-    // AQUESTA FUNCIÓ ESTÀ INCOMPLETA
+    const data = localStorage.getItem('tasks');
+    if (data) {
+        try {
+            const parsed = JSON.parse(data);
+            if (Array.isArray(parsed)) {
+                tasks = parsed;
+            } else {
+                console.warn('Les dades de localStorage "tasks" no són un array. Es conserven les tasques inicials.');
+            }
+        } catch (e) {
+            console.warn('Error al parsejar les dades de localStorage per "tasks":', e);
+            // Es conserven les tasques inicials
+        }
+    }
     renderTasks();
 }
 
