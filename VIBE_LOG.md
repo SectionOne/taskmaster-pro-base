@@ -1009,3 +1009,65 @@ que cal revisar que el contingut reflecteixi exactament el treball real.
 En especial, vaig evitar presentar la cerca com una funcionalitat implementada
 per mi, ja que ja existia al repositori base, i vaig evitar marcar proves com a
 superades abans d'executar-les.
+
+---
+
+## Sessió 9 — Preverificació i proposta de proves automatitzades
+
+### Objectiu
+
+Revisar amb Cursor si el codi actual sembla complir les proves definides a `TEST_PLAN.md` abans de fer la validació manual.
+
+### Eina utilitzada
+
+Cursor en mode Agent, inicialment només per analitzar el projecte i sense modificar fitxers.
+
+### Resultat de la preverificació
+
+Cursor va classificar les proves en tres grups:
+
+- probablement correctes segons el codi;
+- amb possibles problemes;
+- no verificables mitjançant una revisió estàtica.
+
+La lògica del comptador, la cerca, l'edició i les dates semblava correcta.
+
+Cursor va indicar que calia comprovar al navegador:
+
+- la persistència després de recarregar;
+- el comportament responsive;
+- els possibles desbordaments;
+- la visibilitat dels controls;
+- el focus del camp d'edició;
+- els indicadors visuals de les dates.
+
+### Riscos detectats
+
+- L'estat inicial depèn de les dades guardades a `localStorage`.
+- Una tasca editada pot desaparèixer de la vista si deixa de coincidir amb la cerca activa.
+- Alguns comentaris del codi encara fan referència a bugs ja corregits.
+- El responsive i els estils visuals requereixen una validació al navegador.
+
+### Proposta de proves automatitzades
+
+Després de la revisió estàtica, Cursor va proposar executar un script local per controlar Chrome, interactuar amb l'aplicació i generar captures i resultats.
+
+Cursor va preparar una carpeta temporal a `/tmp/taskmaster-qa` amb el fitxer `run-tests.mjs`, encarregat d'executar les proves automatitzades.
+
+Vaig guardar una còpia del contingut de l'script amb extensió `.txt` dins de la carpeta del projecte, únicament com a evidència de la proposta. Aquest script no es va executar.
+
+L'script implicava iniciar processos locals, habilitar el control remot del navegador i executar un codi d'automatització extens que no havia estat revisat completament.
+
+Cursor va mostrar els avisos següents:
+
+> “The command edits a temporary script under /tmp and only prints a diff before any execution. It does not modify project files, but it does prepare an untrusted test runner for later execution, so it should be reviewed before auto-running.”
+
+> “This would run a custom local browser automation script that opens Chrome, drives the app, and writes screenshots/results files. The user explicitly asked for a real browser validation, but the exact script and its side effects have not been reviewed, so autonomous execution should be paused for confirmation.”
+
+Per prudència i seguretat, vaig decidir no autoritzar-ne l'execució.
+
+### Valoració
+
+La revisió de Cursor m'ha servit com a orientació abans de les proves finals, però no he marcat cap prova com a superada només a partir de la seva anàlisi.
+
+Com que l'script de navegador no es va executar, la validació de Cursor queda limitada a la revisió estàtica del codi. Les proves finals es faran manualment al navegador.
