@@ -903,3 +903,109 @@ Aquest cas m'ha ajudat a veure que la IA també pot ser útil per identificar ca
 límit tècnics que són fàcils de passar per alt. Tot i això, vaig comprovar la
 proposta amb proves de dates passades, actuals i futures abans de donar-la per
 bona.
+
+---
+
+## Sessió 8 — Generació del CHANGELOG i del pla de proves
+
+### Objectiu
+
+Crear amb Cursor els fitxers de documentació `CHANGELOG.md` i `TEST_PLAN.md`
+exigits per al lliurament.
+
+### Eina utilitzada
+
+Cursor en mode **Agent**.
+
+## Creació de CHANGELOG.md
+
+### Prompt utilitzat
+
+```text
+Crea un fitxer CHANGELOG.md a l'arrel del projecte TaskMaster Pro.
+
+Segueix el format de Keep a Changelog i utilitza la versió [1.1.0].
+
+Documenta només els canvis que realment s'han fet, agrupats en Added, Fixed i
+Changed. Inclou que la cerca en temps real ja existia al repositori base i va
+ser verificada, però no la presentis com una funcionalitat implementada per mi.
+
+No inventis canvis i mostra'm el contingut proposat
+abans d'aplicar-lo.
+```
+
+### Revisió de la proposta
+
+Cursor va generar una primera versió seguint l'estructura de Keep a Changelog.
+
+Abans d'aplicar-la, vaig demanar petits ajustos de data i de text.
+
+Vaig revisar que només es documentessin canvis reals i que les categories
+`Added`, `Fixed` i `Changed` fossin coherents.
+
+### Resultat
+
+Es va crear `CHANGELOG.md` amb una versió i una data clares, els bugs corregits,
+les funcionalitats implementades i les millores de disseny.
+
+## Creació de TEST_PLAN.md
+
+### Prompt utilitzat
+
+```text
+Crea un fitxer TEST_PLAN.md a l'arrel del projecte TaskMaster Pro.
+
+Escriu-lo en català i amb Markdown. Ha de contenir proves manuals clares,
+reproduïbles i completes per verificar:
+
+- el comptador de tasques;
+- la persistència amb localStorage;
+- el disseny responsive;
+- la cerca en temps real;
+- l'edició de tasques;
+- la data de venciment.
+
+Per a cada prova inclou objectiu, preparació, passos numerats, resultat esperat,
+resultat obtingut i estat.
+
+No inventis resultats: deixa els resultats pendents perquè els pugui completar
+després de fer la prova final.
+
+Mostra'm primer el contingut proposat.
+```
+
+### Revisió de la proposta
+
+Cursor va generar un pla extens que cobria tots els bugs i funcionalitats.
+
+Abans d'aplicar-lo, vaig demanar unes poques correccions de redacció.
+
+Cursor va aplicar aquests ajustos i va crear el fitxer final.
+
+### Resultat
+
+Es va crear `TEST_PLAN.md` amb proves manuals reproduïbles per a tots els
+requisits de l'activitat. Els resultats es van deixar pendents per completar-los
+durant la prova final.
+
+### Al·lucinacions o errors de la IA
+
+Cursor no va inventar resultats de proves ni canvis no implementats.
+
+Les primeres propostes requerien alguns ajustos de precisió i redacció, que vaig
+demanar abans d'aplicar els fitxers finals.
+
+### Què vaig corregir manualment?
+
+No vaig escriure manualment el contingut principal dels dos documents. Vaig
+revisar les propostes de Cursor i li vaig demanar que hi apliqués correccions
+concretes abans d'acceptar-les.
+
+### Aprenentatge
+
+Vaig comprovar que la generació automàtica de documentació estalvia temps, però
+que cal revisar que el contingut reflecteixi exactament el treball real.
+
+En especial, vaig evitar presentar la cerca com una funcionalitat implementada
+per mi, ja que ja existia al repositori base, i vaig evitar marcar proves com a
+superades abans d'executar-les.
