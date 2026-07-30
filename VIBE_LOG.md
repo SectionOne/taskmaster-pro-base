@@ -1052,9 +1052,9 @@ Cursor va indicar que calia comprovar al navegador:
 
 Després de la revisió estàtica, Cursor va proposar executar un script local per controlar Chrome, interactuar amb l'aplicació i generar captures i resultats.
 
-Cursor va preparar una carpeta temporal a `/tmp/taskmaster-qa` amb el fitxer `run-tests.mjs`, encarregat d'executar les proves automatitzades.
-
-Vaig guardar una còpia del contingut de l'script amb extensió `.txt` dins de la carpeta del projecte, únicament com a evidència de la proposta. Aquest script no es va executar.
+Cursor va preparar una carpeta temporal a `/tmp/taskmaster-qa` amb el fitxer
+`run-tests.mjs`, encarregat d'executar les proves automatitzades. L'script no
+es va executar ni es va incorporar al projecte.
 
 L'script implicava iniciar processos locals, habilitar el control remot del navegador i executar un codi d'automatització extens que no havia estat revisat completament.
 
@@ -1071,3 +1071,40 @@ Per prudència i seguretat, vaig decidir no autoritzar-ne l'execució.
 La revisió de Cursor m'ha servit com a orientació abans de les proves finals, però no he marcat cap prova com a superada només a partir de la seva anàlisi.
 
 Com que l'script de navegador no es va executar, la validació de Cursor queda limitada a la revisió estàtica del codi. Les proves finals es faran manualment al navegador.
+
+---
+
+## Sessió 10 — Proves manuals finals
+
+### Objectiu
+
+Executar manualment les proves definides a `TEST_PLAN.md` i validar el funcionament final de l'aplicació.
+
+### Resultat
+
+He comprovat manualment:
+
+- el comptador de tasques pendents;
+- la persistència amb `localStorage`;
+- el comportament responsive;
+- la cerca en temps real;
+- l'edició de tasques;
+- les dates de venciment.
+
+Totes les proves s'han superat correctament. Els resultats detallats estan documentats a `TEST_PLAN.md`.
+
+### Valoració
+
+La validació manual final ha confirmat que les correccions i les funcionalitats implementades funcionen com s'esperava.
+
+Durant el desenvolupament també vaig anar fent comprovacions manuals després de cada canvi, cosa que em va permetre detectar possibles problemes abans de la validació final.
+
+Entenc que un procés de proves automatitzades hauria fet la validació més eficient i repetible. Tot i això, per prudència i seguretat, vaig decidir no executar l'script d'automatització proposat al meu ordinador.
+
+## Nota sobre l'ús de ChatGPT
+
+Per redactar i estructurar part de la documentació he utilitzat ChatGPT com a eina de suport.
+
+Des de finals de juny de 2026 pateixo hèrnies cervicals amb pinçament nerviós, una situació (temporal però llarga) que em dificulta passar períodes prolongats davant de l'ordinador. Per aquest motiu, he fet servir ChatGPT per agilitzar la redacció, revisar l'expressió escrita i reduir el temps de treball continu davant de la pantalla.
+
+Les decisions sobre el desenvolupament, les modificacions del codi, les proves manuals i la validació final les he realitzat jo. També he revisat i adaptat el contingut redactat amb l'ajuda de ChatGPT abans d'incorporar-lo a la documentació del projecte.

@@ -17,6 +17,7 @@ i el projecte segueix [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Fitxer `VIBE_LOG.md` amb el registre de prompts, verificacions i reflexions sobre l'ús de Cursor.
 - Fitxer `TEST_PLAN.md` amb proves manuals reproduïbles dels bugs i les funcionalitats.
 
+
 ### Fixed
 
 - Comptador de tasques pendents.
