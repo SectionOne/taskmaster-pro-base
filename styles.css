@@ -198,15 +198,42 @@ h1 {
 @media (max-width: 600px) {
     .container {
         padding: 15px;
+        border-radius: 12px;
     }
     
     .add-form {
         flex-direction: column;
+        gap: 10px;
+    }
+    
+    .add-form input[type="text"],
+    .date-input {
+        width: 100%;
+        flex: none;
     }
     
     .add-form button {
         width: 100%;
     }
     
-    /* FALTEN regles per .task-item en mòbil */
+    .task-item {
+        padding: 12px 10px;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .task-item > input[type="checkbox"] {
+        align-self: flex-start;
+        margin-top: 3px;
+    }
+    
+    .task-item > div:not(.task-actions) {
+        flex: 1;
+        min-width: 140px;
+    }
+    
+    .task-actions {
+        margin-left: auto;
+        align-self: center;
+    }
 }

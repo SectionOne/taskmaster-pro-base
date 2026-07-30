@@ -26,10 +26,11 @@ let tasks = [
 ];
 
 let searchTerm = '';
+let editingTaskId = null;
 
 // BUG #1: Funció de comptador mal implementada
 function updatePendingCount() {
-    const pendingCount = 0; // BUG: Sempre 0
+    const pendingCount = tasks.filter(task => !task.completed).length;
     document.getElementById('pendingCount').textContent = pendingCount;
 }
 
@@ -65,8 +66,10 @@ function renderTasks() {
         const li = document.createElement('li');
         li.className = 'task-item';
         
-        // Comprovar si està vençuda
-        const isOverdue = task.dueDate && !task.completed && new Date(task.dueDate) < new Date();
+        // Comprovar si està vençuda (al final del dia de venciment)
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const isOverdue = task.dueDate && !task.completed && new Date(task.dueDate + "T00:00:00") < today;
         if (isOverdue) li.classList.add('overdue');
         
         // Checkbox
@@ -76,6 +79,7 @@ function renderTasks() {
         // BUG #2: No guarda a localStorage
         checkbox.addEventListener('change', () => {
             task.completed = checkbox.checked;
+            saveTasks();
             renderTasks();
         });
         
@@ -83,12 +87,25 @@ function renderTasks() {
         const textContainer = document.createElement('div');
         textContainer.style.flex = '1';
         
-        const span = document.createElement('span');
-        span.className = 'task-text';
-        if (task.completed) span.classList.add('completed');
-        span.textContent = task.text;
+        const isEditing = task.id === editingTaskId;
+        let editInput;
         
-        textContainer.appendChild(span);
+        if (isEditing) {
+            editInput = document.createElement('input');
+            editInput.type = 'text';
+            editInput.className = 'edit-input';
+            editInput.value = task.text;
+            textContainer.appendChild(editInput);
+            
+            // Focus input immediately after it renders
+            setTimeout(() => editInput.focus(), 0);
+        } else {
+            const span = document.createElement('span');
+            span.className = 'task-text';
+            if (task.completed) span.classList.add('completed');
+            span.textContent = task.text;
+            textContainer.appendChild(span);
+        }
         
         if (task.dueDate) {
             const dateSpan = document.createElement('div');
@@ -104,25 +121,65 @@ function renderTasks() {
         const actionsDiv = document.createElement('div');
         actionsDiv.className = 'task-actions';
         
-        const editBtn = document.createElement('button');
-        editBtn.textContent = '✏️';
-        editBtn.className = 'edit-btn';
-        editBtn.addEventListener('click', () => {
-            // FUNCIONALITAT D'EDITAR - L'ALUMNE HA D'IMPLEMENTAR
-            alert('Funcionalitat d\'editar per implementar');
-        });
-        
-        const deleteBtn = document.createElement('button');
-        deleteBtn.textContent = '🗑️';
-        deleteBtn.className = 'delete-btn';
-        deleteBtn.addEventListener('click', () => {
-            tasks = tasks.filter(t => t.id !== task.id);
-            saveTasks();
-            renderTasks();
-        });
-        
-        actionsDiv.appendChild(editBtn);
-        actionsDiv.appendChild(deleteBtn);
+        if (isEditing) {
+            const saveBtn = document.createElement('button');
+            saveBtn.textContent = '✓';
+            saveBtn.className = 'save-btn';
+            saveBtn.addEventListener('click', () => {
+                const newText = editInput.value.trim();
+                if (newText !== '') {
+                    task.text = newText;
+                    saveTasks();
+                }
+                editingTaskId = null;
+                renderTasks();
+            });
+            
+            const cancelBtn = document.createElement('button');
+            cancelBtn.textContent = '✗';
+            cancelBtn.className = 'cancel-btn';
+            cancelBtn.addEventListener('click', () => {
+                editingTaskId = null;
+                renderTasks();
+            });
+            
+            actionsDiv.appendChild(saveBtn);
+            actionsDiv.appendChild(cancelBtn);
+            
+            // Save on Enter key
+            editInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    saveBtn.click();
+                }
+            });
+            
+            // Cancel on Escape key
+            editInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    cancelBtn.click();
+                }
+            });
+        } else {
+            const editBtn = document.createElement('button');
+            editBtn.textContent = '✏️';
+            editBtn.className = 'edit-btn';
+            editBtn.addEventListener('click', () => {
+                editingTaskId = task.id;
+                renderTasks();
+            });
+            
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = '🗑️';
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.addEventListener('click', () => {
+                tasks = tasks.filter(t => t.id !== task.id);
+                saveTasks();
+                renderTasks();
+            });
+            
+            actionsDiv.appendChild(editBtn);
+            actionsDiv.appendChild(deleteBtn);
+        }
         
         li.appendChild(checkbox);
         li.appendChild(textContainer);
@@ -160,7 +217,14 @@ function addTask() {
 
 // BUG #2: No guarda ni carrega de localStorage correctament
 function loadTasks() {
-    // AQUESTA FUNCIÓ ESTÀ INCOMPLETA
+    const savedTasks = localStorage.getItem('tasks');
+    if (savedTasks) {
+        try {
+            tasks = JSON.parse(savedTasks);
+        } catch (e) {
+            console.error("Error parsing tasks from localStorage:", e);
+        }
+    }
     renderTasks();
 }
 
